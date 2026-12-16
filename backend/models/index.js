@@ -21,6 +21,7 @@ module.exports = {
   WebsiteSettings: require('./WebsiteSettings'),
   HeaderSettings: require('./HeaderSettings'),
   FooterSettings: require('./FooterSettings'),
+  MarqueeSettings: require('./MarqueeSettings'),
   Menu: require('./Menu'),
   ThemeSettings: require('./ThemeSettings'),
   TypographySettings: require('./TypographySettings'),

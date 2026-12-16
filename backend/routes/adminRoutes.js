@@ -18,10 +18,31 @@ const adminLoginLimiter = rateLimit({
   message: { success: false, message: 'Too many admin login attempts. Please wait 15 minutes.' },
 });
 
-// Admin Authentication & 2FA / First-Login Security
+// Admin Authentication & 2FA / Login Security Hub
 router.post('/auth/login', adminLoginLimiter, adminAuthController.adminLogin);
+router.post(
+  '/auth/recover/request-otp',
+  adminLoginLimiter,
+  adminAuthController.requestCredentialResetOtp
+);
+router.post(
+  '/auth/recover/reset-credentials',
+  adminLoginLimiter,
+  adminAuthController.resetCredentialsWithOtp
+);
 router.post('/auth/logout', protectAdmin, adminAuthController.adminLogout);
 router.get('/auth/me', protectAdmin, adminAuthController.getAdminProfile);
+router.get('/auth/security-settings', protectAdmin, adminAuthController.getLoginSecuritySettings);
+router.put(
+  '/auth/security-settings',
+  protectAdmin,
+  adminAuthController.updateLoginSecuritySettings
+);
+router.post(
+  '/auth/security-settings/test-otp',
+  protectAdmin,
+  adminAuthController.sendTestTwoFactorOtp
+);
 router.post(
   '/auth/first-password-change',
   protectAdmin,
@@ -98,6 +119,24 @@ router.post(
   '/footer/reset',
   authorizeRoles('admin'),
   adminAppearanceController.resetFooterSettings
+);
+
+// 4.5. Marquee Builder
+router.get('/marquee', adminAppearanceController.getMarqueeSettings);
+router.put(
+  '/marquee',
+  authorizeRoles('admin', 'editor'),
+  adminAppearanceController.saveMarqueeDraft
+);
+router.post(
+  '/marquee/publish',
+  authorizeRoles('admin', 'editor'),
+  adminAppearanceController.publishMarqueeSettings
+);
+router.post(
+  '/marquee/reset',
+  authorizeRoles('admin'),
+  adminAppearanceController.resetMarqueeSettings
 );
 
 // 11. Menus Manager

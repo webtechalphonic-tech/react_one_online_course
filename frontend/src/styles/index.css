@@ -3,19 +3,21 @@
 @tailwind utilities;
 
 :root {
-  --color-primary: #6336C7;
-  --color-primary-rgb: 99 54 199;
-  --color-secondary: #302C83;
-  --color-secondary-rgb: 48 44 131;
-  --color-accent: #8B5CF6;
-  --color-accent-rgb: 139 92 246;
+  --color-primary: #E05A2B;
+  --color-primary-rgb: 224 90 43;
+  --color-secondary: #C2410C;
+  --color-secondary-rgb: 194 65 12;
+  --color-accent: #F97316;
+  --color-accent-rgb: 249 115 22;
   --color-bg-light: #F8FAFC;
   --color-card-bg: #FFFFFF;
-  --color-heading: #0F172A;
+  --color-section-alt: #FFFFFF;
+  --color-header-bg: #FFFFFF;
+  --color-heading: #111827;
   --color-body-text: #334155;
   --color-border: #E2E8F0;
-  --color-btn-bg: #6336C7;
-  --color-btn-hover: #4E28A3;
+  --color-btn-bg: #E05A2B;
+  --color-btn-hover: #C2410C;
 
   --font-heading: 'Poppins', sans-serif;
   --font-body: 'Poppins', sans-serif;
@@ -45,10 +47,11 @@
     background-color: var(--color-bg-light);
     color: var(--color-body-text);
     overflow-x: clip;
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
 
   ::selection {
-    background-color: rgb(var(--color-primary-rgb) / 0.16);
+    background-color: rgb(var(--color-primary-rgb) / 0.22);
     color: var(--color-heading);
   }
 
@@ -60,6 +63,7 @@
   h6 {
     font-family: var(--font-heading);
     font-weight: var(--font-heading-weight);
+    color: var(--color-heading);
     letter-spacing: -0.022em;
   }
 }
@@ -168,8 +172,8 @@
     z-index: -1;
     background: linear-gradient(
       135deg,
-      rgb(var(--color-primary-rgb) / 0.06) 0%,
-      rgb(var(--color-accent-rgb) / 0.08) 100%
+      rgb(var(--color-primary-rgb) / 0.08) 0%,
+      rgb(var(--color-accent-rgb) / 0.1) 100%
     );
     opacity: 0;
     transition: opacity 0.3s ease;
@@ -182,7 +186,7 @@
   /* ================= PREMIUM CARDS & SURFACES ================= */
   .card-premium {
     background-color: var(--color-card-bg);
-    border-color: rgba(226, 232, 240, 0.9);
+    border-color: var(--color-border);
     box-shadow:
       0 8px 30px -10px rgba(15, 23, 42, 0.06),
       0 1px 3px 0 rgba(15, 23, 42, 0.03);
@@ -191,19 +195,18 @@
 
   .card-premium-hover {
     background-color: var(--color-card-bg);
-    border-color: rgba(226, 232, 240, 0.9);
+    border-color: var(--color-border);
     box-shadow:
       0 8px 30px -10px rgba(15, 23, 42, 0.06),
       0 1px 3px 0 rgba(15, 23, 42, 0.03);
     @apply rounded-card border transition-all duration-500 ease-out hover:-translate-y-1.5 hover:shadow-elevated hover:border-primary/35;
   }
 
-  /* Mouse-tracking Spotlight Card */
   .card-spotlight {
     position: relative;
     overflow: hidden;
     background-color: var(--color-card-bg);
-    border: 1px solid rgba(226, 232, 240, 0.92);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
     box-shadow:
       0 10px 32px -12px rgba(15, 23, 42, 0.065),
@@ -211,7 +214,8 @@
     transition:
       transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 0.32s ease;
+      border-color 0.32s ease,
+      background-color 0.25s ease;
   }
 
   .card-spotlight::before {
@@ -224,16 +228,16 @@
     transition: opacity 0.35s ease;
     background: radial-gradient(
       420px circle at var(--spot-x, -300px) var(--spot-y, -300px),
-      rgb(var(--color-primary-rgb) / 0.075),
+      rgb(var(--color-primary-rgb) / 0.08),
       transparent 65%
     );
   }
 
   .card-spotlight:hover {
     transform: translateY(-5px);
-    border-color: rgb(var(--color-primary-rgb) / 0.32);
+    border-color: rgb(var(--color-primary-rgb) / 0.35);
     box-shadow:
-      0 22px 46px -14px rgb(var(--color-primary-rgb) / 0.15),
+      0 22px 46px -14px rgb(var(--color-primary-rgb) / 0.16),
       0 8px 18px -6px rgba(15, 23, 42, 0.06);
   }
 
@@ -325,7 +329,7 @@
   }
 }
 
-/* Clean full-bleed smooth aurora wash (never tiles!) */
+/* Clean full-bleed smooth aurora wash */
 .hero-mesh-bg {
   background-color: #FFFFFF;
   background-size: 100% 100%;
@@ -337,24 +341,22 @@
     linear-gradient(180deg, #FFFFFF 0%, #F8F9FF 100%);
 }
 
-/* Dedicated subtle dot pattern ONLY when used on its own overlay element */
 .hero-dot-overlay {
   background-size: 28px 28px;
-  background-image: radial-gradient(rgba(99, 54, 199, 0.11) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(var(--color-primary-rgb) / 0.13) 1px, transparent 1px);
   mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 35%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 35%, transparent 100%);
 }
 
-/* Rich high-contrast dark surfaces with forced crisp white headings */
 .dark-mesh-bg,
 .bg-dark-editorial {
   background-color: #0F172A;
   background-size: 100% 100%;
   background-repeat: no-repeat;
   background-image:
-    radial-gradient(600px circle at 12% 15%, rgb(var(--color-primary-rgb) / 0.42), transparent 58%),
-    radial-gradient(520px circle at 88% 20%, rgb(var(--color-accent-rgb) / 0.34), transparent 55%),
-    linear-gradient(140deg, #0B1120 0%, #17153B 52%, #261F63 100%);
+    radial-gradient(600px circle at 12% 15%, rgb(var(--color-primary-rgb) / 0.34), transparent 58%),
+    radial-gradient(520px circle at 88% 20%, rgb(var(--color-accent-rgb) / 0.24), transparent 55%),
+    linear-gradient(140deg, #0B1120 0%, #111827 56%, #1E293B 100%);
   color: #FFFFFF;
 }
 
@@ -367,6 +369,274 @@
 .bg-dark-editorial h3,
 .bg-dark-editorial h4 {
   color: #FFFFFF !important;
+}
+
+/* ============================================================================
+   ENTERPRISE DARK THEME ENGINE (html.theme-dark)
+   Adapts every section, card, heading, paragraph, border, badge, input & modal
+   ============================================================================ */
+html.theme-dark body {
+  background-color: var(--color-bg-light, #0B1120);
+  color: var(--color-body-text, #CBD5E1);
+}
+
+/* Hero & PageHero Dark Aurora Backdrop */
+html.theme-dark .hero-mesh-bg {
+  background-color: var(--color-bg-light, #0B1120);
+  background-image:
+    radial-gradient(680px circle at 12% 18%, rgb(var(--color-primary-rgb) / 0.26), transparent 65%),
+    radial-gradient(620px circle at 88% 15%, rgb(var(--color-accent-rgb) / 0.22), transparent 62%),
+    radial-gradient(760px circle at 50% 100%, rgb(var(--color-secondary-rgb) / 0.28), transparent 68%),
+    linear-gradient(180deg, var(--color-bg-light, #0B1120) 0%, #0E1629 100%);
+}
+
+html.theme-dark .hero-dot-overlay {
+  background-image: radial-gradient(rgb(var(--color-accent-rgb) / 0.22) 1px, transparent 1px);
+}
+
+/* Luminous Brand Gradient & Eyebrows on Dark Surfaces */
+html.theme-dark .text-gradient-brand {
+  background: linear-gradient(
+    125deg,
+    rgb(var(--color-accent-rgb)) 0%,
+    color-mix(in srgb, var(--color-primary) 70%, #FFFFFF) 55%,
+    rgb(var(--color-primary-rgb)) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+html.theme-dark .section-eyebrow {
+  background-color: rgb(var(--color-primary-rgb) / 0.2);
+  border-color: rgb(var(--color-accent-rgb) / 0.38);
+  color: color-mix(in srgb, var(--color-accent) 68%, #FFFFFF);
+}
+
+/* Headings & Text Contrast */
+html.theme-dark .text-dark {
+  color: var(--color-heading, #F8FAFC) !important;
+}
+
+html.theme-dark input.bg-white\/95.text-dark {
+  color: #0F172A !important;
+  background-color: rgba(255, 255, 255, 0.96) !important;
+}
+
+html.theme-dark .text-slate-900,
+html.theme-dark .text-slate-800,
+html.theme-dark .text-slate-700 {
+  color: #E2E8F0 !important;
+}
+
+html.theme-dark .text-slate-600 {
+  color: var(--color-body-text, #CBD5E1) !important;
+}
+
+html.theme-dark .text-slate-500 {
+  color: #94A3B8 !important;
+}
+
+html.theme-dark .text-slate-400 {
+  color: #64748B !important;
+}
+
+html.theme-dark .label-premium {
+  color: #CBD5E1;
+}
+
+/* Keep Brand Links & Primary Accents Luminous in Dark Mode */
+html.theme-dark .text-primary:not(.bg-white) {
+  color: color-mix(in srgb, var(--color-accent) 76%, #FFFFFF);
+}
+
+html.theme-dark a.bg-white.text-primary,
+html.theme-dark button.bg-white.text-primary {
+  background-color: #FFFFFF !important;
+  color: var(--color-primary, #6336C7) !important;
+}
+
+/* Alternating Sections, Cards, Modals & Tinted Surfaces */
+html.theme-dark section.bg-white,
+html.theme-dark div.bg-white.border-b {
+  background-color: var(--color-section-alt, #0E1629) !important;
+}
+
+html.theme-dark .bg-white:not(a.text-primary):not(button.text-primary):not(input) {
+  background-color: var(--color-card-bg, #111827) !important;
+}
+
+html.theme-dark .bg-white\/98,
+html.theme-dark .bg-white\/95:not(input),
+html.theme-dark .bg-white\/92,
+html.theme-dark .bg-white\/90,
+html.theme-dark .bg-white\/80 {
+  background-color: rgba(17, 24, 39, 0.9) !important;
+  color: #F8FAFC;
+}
+
+html.theme-dark .bg-slate-50,
+html.theme-dark .bg-slate-50\/90,
+html.theme-dark .bg-slate-50\/80,
+html.theme-dark .bg-slate-50\/70,
+html.theme-dark .bg-slate-100,
+html.theme-dark .bg-slate-100\/70,
+html.theme-dark .bg-slate-200,
+html.theme-dark .bg-surface\/80,
+html.theme-dark .bg-surface\/60 {
+  background-color: rgba(30, 41, 59, 0.55) !important;
+}
+
+html.theme-dark .hover\:bg-slate-50:hover,
+html.theme-dark .hover\:bg-slate-50\/70:hover,
+html.theme-dark .hover\:bg-slate-100:hover,
+html.theme-dark .hover\:bg-slate-100\/70:hover {
+  background-color: rgba(51, 65, 85, 0.5) !important;
+}
+
+/* Fix Gradient Cards (Coupons, Offers, Pricing Boxes) that use via-white or from-white */
+html.theme-dark .via-white {
+  --tw-gradient-stops: var(--tw-gradient-from), var(--color-card-bg, #111827), var(--tw-gradient-to) !important;
+}
+
+html.theme-dark .from-white {
+  --tw-gradient-from: var(--color-card-bg, #111827) !important;
+}
+
+html.theme-dark .to-white {
+  --tw-gradient-to: var(--color-card-bg, #111827) !important;
+}
+
+/* Cards, Spotlight & Glass Panels in Dark Mode */
+html.theme-dark .card-premium,
+html.theme-dark .card-premium-hover,
+html.theme-dark .card-spotlight {
+  background-color: var(--color-card-bg, #111827);
+  border-color: rgba(148, 163, 184, 0.15);
+  box-shadow:
+    0 16px 38px -12px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+}
+
+html.theme-dark .card-spotlight::before {
+  background: radial-gradient(
+    420px circle at var(--spot-x, -300px) var(--spot-y, -300px),
+    rgb(var(--color-accent-rgb) / 0.15),
+    transparent 65%
+  );
+}
+
+html.theme-dark .card-spotlight:hover,
+html.theme-dark .card-premium-hover:hover {
+  border-color: rgb(var(--color-accent-rgb) / 0.45);
+  box-shadow:
+    0 24px 48px -12px rgba(0, 0, 0, 0.7),
+    0 0 28px -8px rgb(var(--color-primary-rgb) / 0.35);
+}
+
+html.theme-dark .glass-panel {
+  background: rgba(15, 23, 42, 0.88);
+  border-color: rgba(148, 163, 184, 0.2);
+  box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.65);
+}
+
+html.theme-dark .btn-outline {
+  background-color: rgba(17, 24, 39, 0.85);
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #F8FAFC;
+}
+
+html.theme-dark .btn-outline:hover {
+  border-color: rgb(var(--color-accent-rgb) / 0.6);
+  color: #DDD6FE;
+}
+
+/* Borders & Dividers in Dark Mode */
+html.theme-dark .border-slate-100,
+html.theme-dark .border-slate-200,
+html.theme-dark .border-slate-200\/70,
+html.theme-dark .border-slate-200\/80,
+html.theme-dark .border-slate-200\/90,
+html.theme-dark .border-slate-300 {
+  border-color: rgba(148, 163, 184, 0.15) !important;
+}
+
+html.theme-dark .border-white {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html.theme-dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(148, 163, 184, 0.14) !important;
+}
+
+/* Status & Accent Tinted Boxes in Dark Mode */
+html.theme-dark .bg-amber-50,
+html.theme-dark .bg-amber-50\/90 {
+  background-color: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(245, 158, 11, 0.28) !important;
+}
+html.theme-dark .text-amber-900,
+html.theme-dark .text-amber-800,
+html.theme-dark .text-amber-700 {
+  color: #FCD34D !important;
+}
+
+html.theme-dark .bg-emerald-50,
+html.theme-dark .bg-emerald-50\/80,
+html.theme-dark .bg-emerald-50\/90 {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(16, 185, 129, 0.28) !important;
+}
+html.theme-dark .text-emerald-800,
+html.theme-dark .text-emerald-700 {
+  color: #6EE7B7 !important;
+}
+
+html.theme-dark .bg-indigo-50,
+html.theme-dark .bg-indigo-50\/80 {
+  background-color: rgba(99, 102, 241, 0.16) !important;
+  border-color: rgba(99, 102, 241, 0.3) !important;
+}
+html.theme-dark .text-indigo-900,
+html.theme-dark .text-indigo-700 {
+  color: #C7D2FE !important;
+}
+
+/* Dark Mode Form Inputs & Selects */
+html.theme-dark .input-premium,
+html.theme-dark select {
+  background-color: rgba(15, 23, 42, 0.9) !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
+  color: #F8FAFC !important;
+}
+
+html.theme-dark .input-premium::placeholder {
+  color: #64748B !important;
+}
+
+html.theme-dark .input-premium:focus,
+html.theme-dark select:focus {
+  border-color: rgb(var(--color-accent-rgb)) !important;
+}
+
+html.theme-dark .input-premium:-webkit-autofill,
+html.theme-dark .input-premium:-webkit-autofill:hover,
+html.theme-dark .input-premium:-webkit-autofill:focus {
+  -webkit-text-fill-color: #F8FAFC;
+  -webkit-box-shadow: 0 0 0px 1000px #0F172A inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+html.theme-dark ::-webkit-scrollbar-track {
+  background: #0B1120;
+}
+
+html.theme-dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+html.theme-dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
 }
 
 /* Smooth infinite marquee animation with hover pause */
@@ -382,7 +652,7 @@
 .animate-marquee-infinite {
   display: flex;
   width: max-content;
-  animation: edupro-marquee-scroll 34s linear infinite;
+  animation: edupro-marquee-scroll var(--marquee-duration, 34s) linear infinite;
   will-change: transform;
 }
 

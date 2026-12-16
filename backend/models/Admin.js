@@ -4,6 +4,14 @@ const bcrypt = require('bcryptjs');
 const adminSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
+    username: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      sparse: true,
+      unique: true,
+      index: true,
+    },
     email: {
       type: String,
       required: true,
@@ -12,14 +20,32 @@ const adminSchema = new mongoose.Schema(
       trim: true,
       index: true,
     },
-    phone: { type: String, default: '' },
+    phone: { type: String, default: '7610541166' },
     bio: { type: String, default: '' },
     password: { type: String, required: true, minlength: 6, select: false },
     mustChangePassword: { type: Boolean, default: false },
     passwordChangedAt: { type: Date },
-    twoFactorEnabled: { type: Boolean, default: false },
+
+    // Multi-Channel 2FA Configuration (Mobile OTP, Email OTP, or Authenticator TOTP)
+    twoFactorEnabled: { type: Boolean, default: true },
+    twoFactorMethod: {
+      type: String,
+      enum: ['both', 'phone', 'email', 'totp'],
+      default: 'both',
+    },
+    twoFactorPhone: { type: String, default: '7610541166' },
+    twoFactorEmail: { type: String, default: '' },
+    smsGatewayApiKey: { type: String, default: '', select: false },
+
+    // Ephemeral Hashed Login OTP State
+    loginOtpHash: { type: String, default: '', select: false },
+    loginOtpExpiresAt: { type: Date, select: false },
+    loginOtpChannel: { type: String, default: 'phone' },
+
+    // Optional Authenticator App TOTP Secrets
     twoFactorSecret: { type: String, default: '', select: false },
     twoFactorTempSecret: { type: String, default: '', select: false },
+
     role: {
       type: String,
       enum: [

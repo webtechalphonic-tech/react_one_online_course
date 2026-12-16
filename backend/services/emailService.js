@@ -76,4 +76,22 @@ async function sendTemplatedEmail({ to, templateSlug, variables = {}, fallbackSu
   }
 }
 
-module.exports = { sendTemplatedEmail, interpolateTemplate };
+async function sendEmail({ to, subject, html }) {
+  if (!to) return { sent: false, mode: 'skipped' };
+  const transporter = await getTransporter();
+  const from = process.env.EMAIL_FROM || '"IT Learning Institute" <noreply@eduproacademy.com>';
+
+  if (!transporter) {
+    return { sent: false, mode: 'simulated', subject };
+  }
+
+  try {
+    await transporter.sendMail({ from, to, subject, html });
+    return { sent: true, mode: 'smtp', subject };
+  } catch (err) {
+    console.warn(`[EmailService] SMTP error (${err.message}). Falling back cleanly.`);
+    return { sent: false, mode: 'error', error: err.message };
+  }
+}
+
+module.exports = { sendTemplatedEmail, sendEmail, interpolateTemplate };

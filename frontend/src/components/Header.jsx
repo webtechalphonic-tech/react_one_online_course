@@ -26,6 +26,7 @@ import { useCart } from '../context/CartContext';
 import { useTheme } from '../context/ThemeContext';
 import { useDebounce } from '../hooks/useDebounce';
 import { formatCurrency, resolveMediaUrl } from '../utils/formatters';
+import { isHexDark } from '../utils/theme';
 import { gsap, prefersReducedMotion } from '../utils/gsapAnimations';
 import { MagneticWrap } from './ui/AnimatedPrimitives';
 import api from '../services/api';
@@ -43,7 +44,7 @@ const FALLBACK_NAV = [
 export default function Header() {
   const { user, isAuthenticated, logout } = useAuth();
   const { cartCount } = useCart();
-  const { settings, headerConfig } = useTheme();
+  const { settings, isDarkTheme, headerConfig } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -163,9 +164,43 @@ export default function Header() {
     (item) => item.enabled !== false
   );
 
-  const mainLogoUrl = logos.mainLogo || settings?.logo || '';
+  const mainLogoUrl =
+    isDarkTheme && logos.lightLogo
+      ? logos.lightLogo
+      : logos.mainLogo || settings?.logo || '';
   const mobileLogoUrl = logos.mobileLogo || mainLogoUrl;
   const currency = settings?.currencySymbol || '₹';
+
+  // Resolve Dark-Theme safe colors even if Header Builder stored default light hex tokens
+  const resolvedLinkColor = isDarkTheme
+    ? style.linkColor && !isHexDark(style.linkColor)
+      ? style.linkColor
+      : '#CBD5E1'
+    : style.linkColor || '#475467';
+
+  const resolvedActiveColor = isDarkTheme
+    ? '#C4B5FD'
+    : style.activeMenuColor || 'var(--color-primary)';
+
+  const resolvedBrandTextColor = isDarkTheme
+    ? '#F8FAFC'
+    : style.textColor || '#0F172A';
+
+  const resolvedHeaderBg = isDarkTheme
+    ? settings?.theme?.headerBackground && isHexDark(settings.theme.headerBackground)
+      ? settings.theme.headerBackground
+      : 'rgba(11, 17, 32, 0.92)'
+    : isScrolled
+    ? style.stickyBackground || 'rgba(255, 255, 255, 0.92)'
+    : layout.type === 'transparent'
+    ? 'rgba(255, 255, 255, 0.85)'
+    : style.backgroundColor || 'rgba(255, 255, 255, 0.96)';
+
+  const resolvedBorderColor = isDarkTheme
+    ? 'rgba(148, 163, 184, 0.15)'
+    : isScrolled
+    ? 'rgba(226, 232, 240, 0.95)'
+    : style.borderColor || '#F1F5F9';
 
   const renderMenuLink = (item) => {
     const isExternal = item.url?.startsWith('http');
@@ -175,7 +210,7 @@ export default function Header() {
           href={item.url}
           target={item.openInNewTab ? '_blank' : undefined}
           rel="noreferrer"
-          style={{ color: style.linkColor || '#475467', fontSize: style.fontSize || '14px' }}
+          style={{ color: resolvedLinkColor, fontSize: style.fontSize || '14px' }}
           className="nav-link-animated px-3 py-2 rounded-xl font-medium hover:text-primary transition-colors inline-flex items-center gap-1"
         >
           {item.label}
@@ -189,16 +224,14 @@ export default function Header() {
         end={item.url === '/'}
         target={item.openInNewTab ? '_blank' : undefined}
         style={({ isActive }) => ({
-          color: isActive
-            ? style.activeMenuColor || 'var(--color-primary)'
-            : style.linkColor || '#475467',
+          color: isActive ? resolvedActiveColor : resolvedLinkColor,
           fontSize: style.fontSize || '14px',
           fontWeight: isActive ? '600' : style.fontWeight || '500',
         })}
         className={({ isActive }) =>
           `nav-link-animated px-3 py-2 rounded-xl transition-all duration-200 inline-flex items-center gap-1 ${
             isActive
-              ? 'is-active bg-primary/8 font-semibold'
+              ? 'is-active bg-primary/15 font-semibold'
               : 'hover:bg-slate-100/70 hover:text-primary'
           }`
         }
@@ -268,22 +301,18 @@ export default function Header() {
       <header
         ref={headerRef}
         style={{
-          backgroundColor: isScrolled
-            ? style.stickyBackground || 'rgba(255, 255, 255, 0.92)'
-            : layout.type === 'transparent'
-            ? 'rgba(255, 255, 255, 0.85)'
-            : style.backgroundColor || 'rgba(255, 255, 255, 0.96)',
+          backgroundColor: resolvedHeaderBg,
           borderBottom:
-            style.showBorder !== false
-              ? `1px solid ${isScrolled ? 'rgba(226, 232, 240, 0.95)' : style.borderColor || '#F1F5F9'}`
-              : 'none',
+            style.showBorder !== false ? `1px solid ${resolvedBorderColor}` : 'none',
           fontFamily: style.fontFamily ? `'${style.fontFamily}', 'Poppins', sans-serif` : undefined,
         }}
         className={`${
           layout.isSticky !== false ? 'sticky top-0 left-0 right-0 w-full' : 'relative'
         } z-50 backdrop-blur-xl transition-all duration-300 ${
           isScrolled
-            ? 'shadow-[0_10px_30px_-10px_rgba(16,24,40,0.09)]'
+            ? isDarkTheme
+              ? 'shadow-[0_12px_32px_-10px_rgba(0,0,0,0.65)]'
+              : 'shadow-[0_10px_30px_-10px_rgba(16,24,40,0.09)]'
             : 'shadow-[0_1px_2px_rgba(16,24,40,0.03)]'
         }`}
       >
@@ -331,7 +360,7 @@ export default function Header() {
                   </div>
                   <div className="leading-tight">
                     <span
-                      style={{ color: style.textColor || '#101828' }}
+                      style={{ color: resolvedBrandTextColor }}
                       className="font-heading font-extrabold text-lg sm:text-xl tracking-tight block"
                     >
                       {settings?.websiteName || 'EduPro Academy'}
@@ -687,7 +716,7 @@ export default function Header() {
                 type="button"
                 onClick={() => setMobileOpen((p) => !p)}
                 aria-label="Open menu"
-                style={{ color: resp.hamburgerColor || '#101828' }}
+                style={{ color: isDarkTheme ? '#F8FAFC' : resp.hamburgerColor || '#101828' }}
                 className="xl:hidden p-2.5 rounded-xl border border-slate-200 bg-white/80 hover:border-primary transition-colors"
               >
                 {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

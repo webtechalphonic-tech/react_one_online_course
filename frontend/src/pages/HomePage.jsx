@@ -50,14 +50,14 @@ import api from '../services/api';
 
 const STAT_ICONS = [Users, BookOpen, Star, TrendingUp];
 const STAT_TONES = [
-  'from-violet-600 to-indigo-600',
-  'from-blue-600 to-indigo-600',
-  'from-amber-500 to-orange-500',
+  'from-primary to-secondary',
+  'from-slate-800 to-slate-950',
+  'from-amber-500 to-orange-600',
   'from-emerald-500 to-teal-600',
 ];
 
 export default function HomePage() {
-  const { settings } = useTheme();
+  const { settings, isDarkTheme } = useTheme();
   const { isAuthenticated, user, login } = useAuth();
   const { addToCart, validateCoupon } = useCart();
   const toast = useToast();
@@ -713,14 +713,14 @@ export default function HomePage() {
                 title: 'Find Your Course',
                 desc: 'Explore our curated tracks, watch free preview lessons, inspect module syllabi, and apply course-specific coupons.',
                 icon: Search,
-                tone: 'from-violet-600 to-indigo-600',
+                tone: 'from-primary to-secondary',
               },
               {
                 step: '02',
                 title: 'Checkout Securely',
                 desc: 'Pay seamlessly via Razorpay, UPI, Cards, or Net Banking with server-verified pricing and instant tax invoices.',
                 icon: CreditCard,
-                tone: 'from-blue-600 to-indigo-600',
+                tone: 'from-slate-800 to-slate-950',
               },
               {
                 step: '03',
@@ -831,13 +831,13 @@ export default function HomePage() {
                       <h3 className="text-2xl font-extrabold !text-white tracking-tight">
                         Welcome back, {user?.name?.split(' ')[0]}!
                       </h3>
-                      <p className="text-indigo-100 text-sm leading-relaxed">
+                      <p className="text-slate-200 text-sm leading-relaxed">
                         Jump straight into your enrolled courses, track lesson completion progress, or redeem a new course access code.
                       </p>
                       <div className="space-y-2.5 pt-1">
                         <Link
                           to="/dashboard"
-                          className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-btn bg-white text-primary font-bold text-sm hover:bg-indigo-50 transition-all shadow-md"
+                          className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-btn bg-white text-primary font-bold text-sm hover:bg-slate-50 transition-all shadow-md"
                         >
                           <span>Open Student Dashboard</span>
                           <ArrowRight className="w-4 h-4" />
@@ -856,12 +856,12 @@ export default function HomePage() {
                       <h3 className="text-2xl font-extrabold !text-white mb-1.5 leading-snug">
                         Already an Enrolled Student?
                       </h3>
-                      <p className="text-indigo-100/90 text-xs sm:text-sm mb-5 leading-relaxed">
+                      <p className="text-slate-300 text-xs sm:text-sm mb-5 leading-relaxed">
                         Sign in directly to access your video lessons, downloadable resources, orders, and course access codes.
                       </p>
                       <form onSubmit={handleQuickLogin} className="space-y-3.5">
                         <div>
-                          <label className="block text-[11px] font-bold uppercase tracking-wider text-indigo-200 mb-1.5">
+                          <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
                             Student Email
                           </label>
                           <input
@@ -874,7 +874,7 @@ export default function HomePage() {
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-bold uppercase tracking-wider text-indigo-200 mb-1.5">
+                          <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
                             Password
                           </label>
                           <input
@@ -889,13 +889,13 @@ export default function HomePage() {
                         <button
                           type="submit"
                           disabled={loggingIn}
-                          className="w-full py-3.5 px-6 rounded-btn bg-white text-primary font-bold text-sm hover:bg-indigo-50 hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 shadow-md"
+                          className="w-full py-3.5 px-6 rounded-btn bg-primary text-white font-bold text-sm hover:opacity-95 hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 shadow-md"
                         >
                           <Lock className="w-4 h-4" />
                           <span>{loggingIn ? 'Signing In...' : 'Login to Student Dashboard'}</span>
                         </button>
                       </form>
-                      <div className="mt-4 pt-3.5 border-t border-white/15 flex items-center justify-between text-xs text-indigo-100">
+                      <div className="mt-4 pt-3.5 border-t border-white/15 flex items-center justify-between text-xs text-slate-300">
                         <Link to="/forgot-password" className="hover:text-white hover:underline">
                           Forgot Password?
                         </Link>
@@ -973,8 +973,11 @@ export default function HomePage() {
               <div
                 key={sec._id || idx}
                 data-gsap="fade-up"
-                style={{ backgroundColor: sec.backgroundColor || '#FFFFFF' }}
-                className="rounded-3xl p-8 sm:p-12 border border-slate-200/80 shadow-soft"
+                style={{
+                  backgroundColor:
+                    !isDarkTheme && sec.backgroundColor ? sec.backgroundColor : undefined,
+                }}
+                className="card-premium rounded-3xl p-8 sm:p-12"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div className={sec.image ? 'lg:col-span-7' : 'lg:col-span-12'}>
@@ -1233,7 +1236,7 @@ export default function HomePage() {
                   'Ready to Build Production-Grade Skills That Stand Out?'}
               </h2>
 
-              <p className="text-indigo-100/90 text-sm sm:text-base lg:text-lg leading-relaxed">
+              <p className="text-slate-200 text-sm sm:text-base lg:text-lg leading-relaxed">
                 {hp.finalCtaDescription ||
                   'Enroll today with instant video access, downloadable project codebases, and exclusive course coupons.'}
               </p>
@@ -1242,7 +1245,7 @@ export default function HomePage() {
                 <MagneticWrap strength={0.18}>
                   <Link
                     to="/courses"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-btn bg-white text-primary font-bold text-sm sm:text-base hover:bg-indigo-50 hover:-translate-y-0.5 transition-all shadow-lg"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-btn bg-primary text-white font-bold text-sm sm:text-base hover:opacity-95 hover:-translate-y-0.5 transition-all shadow-lg"
                   >
                     <span>{hp.finalCtaButtonText || 'Explore All Courses'}</span>
                     <ArrowRight className="w-4 h-4" />

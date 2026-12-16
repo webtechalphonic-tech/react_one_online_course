@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  GraduationCap,
+  Code2,
   Mail,
   Phone,
   MapPin,
@@ -15,6 +15,7 @@ import {
   MessageCircle,
   ShieldCheck,
   ArrowUpRight,
+  ArrowRight,
   Sparkles,
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
@@ -57,22 +58,29 @@ export default function Footer() {
   const social = footerConfig?.socialMedia || {};
   const layout = footerConfig?.layout || 'four_column';
 
-  const companyName = content.companyName || settings?.websiteName || 'EduPro Academy';
+  const companyName = content.companyName || settings?.websiteName || 'IT Learning Institute';
   const companyDesc =
     content.companyDescription ||
     settings?.footerDescription ||
-    'Premium online learning platform delivering industry-vetted courses, real-world capstone projects, instant course access codes, and career mentorship.';
-  const contactPhone = content.contactPhone || settings?.contactPhone || '+91 98765 43210';
+    'Industry-focused IT training and online certification platform delivering hands-on coding bootcamps, live projects, instant course access codes, and career mentorship.';
+  const contactPhone = content.contactPhone || settings?.contactPhone || '+91 7610541166';
   const whatsappNumber =
     content.whatsappNumber ||
     settings?.whatsappNumber ||
     settings?.contactPhone ||
-    '+91 98765 43210';
+    '+91 7610541166';
   const contactEmail = content.contactEmail || settings?.contactEmail || 'support@eduproacademy.com';
   const officeAddress =
     content.officeAddress || settings?.address || 'Level 8, Cyber Towers, Bengaluru, India';
   const businessHours = content.businessHours || 'Mon – Sat: 9:30 AM – 8:00 PM IST';
   const footerLogo = content.footerLogo || settings?.logo || '';
+  const logoHeight = content.logoHeight || 42;
+  const showCompanyNameNextToLogo = Boolean(content.showCompanyNameNextToLogo);
+  const showWhatsappCard = content.showWhatsappCard !== false;
+  const showMobileWhatsappBar = content.showMobileWhatsappBar !== false;
+  const showTrustBadge = content.showTrustBadge !== false;
+  const trustBadgeText = content.trustBadgeText || 'Secure Razorpay Verified';
+  const showAdminPortalLink = content.showAdminPortalLink !== false;
 
   const waDigits = String(whatsappNumber || '').replace(/[^0-9]/g, '');
   const whatsappChatUrl = waDigits
@@ -88,7 +96,7 @@ export default function Footer() {
     try {
       await api.post('/public/newsletter', { email: email.trim() });
       toast.success(
-        news.successMessage || 'Subscribed to EduPro learning updates & exclusive coupon alerts!'
+        news.successMessage || 'Subscribed to course launch updates & exclusive coupon alerts!'
       );
       setEmail('');
     } catch (err) {
@@ -112,7 +120,7 @@ export default function Footer() {
               { label: 'All Courses', url: '/courses' },
               { label: 'Categories', url: '/categories' },
               { label: 'Offers & Coupons', url: '/offers' },
-              { label: 'Engineering Blog', url: '/blog' },
+              { label: 'Tech Blog', url: '/blog' },
               { label: 'FAQs', url: '/faq' },
               { label: 'Contact Us', url: '/contact' },
             ],
@@ -130,41 +138,45 @@ export default function Footer() {
         ];
 
   const adminPortalUrl = import.meta.env.VITE_ADMIN_PORTAL_URL || 'http://localhost:5174/admin';
+  const socialBtnSize = design.socialIconSize || 38;
+  const hoverLinkColor = design.hoverColor || '#F97316';
 
   return (
     <>
       <footer
         ref={footerRef}
         style={{
-          backgroundColor: design.backgroundColor || '#0B1020',
+          backgroundColor:
+            design.backgroundColor || settings?.theme?.footerBackground || '#111827',
           color: design.textColor || '#94A3B8',
           fontFamily: design.fontFamily ? `'${design.fontFamily}', 'Poppins', sans-serif` : undefined,
+          fontSize: design.fontSize || '14px',
+          paddingTop: `${design.paddingY || 64}px`,
+          '--footer-link-hover': hoverLinkColor,
         }}
-        className="relative overflow-hidden pt-16 pb-8 border-t border-slate-800/80"
+        className={`relative overflow-hidden ${
+          showMobileWhatsappBar && whatsappChatUrl ? 'pb-24 md:pb-10' : 'pb-10'
+        } border-t border-slate-800/80`}
       >
-        {/* Top Luminous Gradient Line & Ambient Orbs */}
+        {/* Top Luminous Brand Line & Warm Ambient Glow */}
         <div
           aria-hidden="true"
-          className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-accent/60 to-transparent"
+          className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-primary/70 to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-32 left-1/4 w-96 h-96 rounded-full bg-primary/15 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 right-10 w-80 h-80 rounded-full bg-accent/10 blur-3xl"
+          className="pointer-events-none absolute -top-32 left-1/4 w-96 h-96 rounded-full bg-primary/12 blur-3xl"
         />
 
         <div className="container-custom relative z-10">
-          {/* Dynamic Glassmorphic Newsletter Command Bar */}
+          {/* Dynamic Newsletter Banner */}
           {news.enabled !== false && (
             <div
               data-gsap="fade-up"
               style={{
                 background: news.backgroundColor
                   ? news.backgroundColor
-                  : 'linear-gradient(125deg, rgb(var(--color-secondary-rgb)) 0%, rgb(var(--color-primary-rgb)) 60%, rgb(var(--color-accent-rgb)) 100%)',
+                  : 'linear-gradient(125deg, rgb(var(--color-primary-rgb)) 0%, rgb(var(--color-secondary-rgb)) 100%)',
               }}
               className="relative overflow-hidden rounded-3xl p-6 sm:p-10 mb-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-elevated border border-white/15"
             >
@@ -174,14 +186,14 @@ export default function Footer() {
               />
               <div className="max-w-xl relative z-10">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold uppercase tracking-widest mb-2.5">
-                  <Sparkles className="w-3 h-3" /> Insider Dispatch
+                  <Sparkles className="w-3 h-3" /> Career & Course Dispatch
                 </span>
-                <h3 className="text-xl sm:text-2xl lg:text-[1.65rem] font-extrabold text-white mb-1.5 leading-snug">
+                <h3 className="text-xl sm:text-2xl lg:text-[1.65rem] font-extrabold !text-white mb-1.5 leading-snug">
                   {news.heading || 'Get Course Launch Alerts & Exclusive Discount Coupons'}
                 </h3>
-                <p className="text-indigo-100/90 text-sm leading-relaxed">
+                <p className="text-white/85 text-sm leading-relaxed">
                   {news.description ||
-                    'Join 25,000+ engineers and lifelong learners receiving weekly career roadmaps and special offers.'}
+                    'Join thousands of developers and learners receiving weekly IT career roadmaps and special offers.'}
                 </p>
               </div>
               <form
@@ -199,7 +211,7 @@ export default function Footer() {
                 <button
                   type="submit"
                   disabled={subscribing}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-slate-950 text-white text-sm font-semibold hover:bg-slate-900 hover:-translate-y-0.5 transition-all shrink-0 shadow-md"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#111827] text-white text-sm font-semibold hover:bg-slate-900 hover:-translate-y-0.5 transition-all shrink-0 shadow-md"
                 >
                   <Send className="w-4 h-4" />
                   {subscribing ? 'Joining...' : news.buttonText || 'Subscribe'}
@@ -212,111 +224,118 @@ export default function Footer() {
           {layout !== 'minimal' && (
             <div
               data-gsap="stagger-parent"
-              style={{ borderBottom: `1px solid ${design.borderColor || 'rgba(30, 41, 59, 0.8)'}` }}
+              style={{
+                borderBottom: `1px solid ${design.borderColor || 'rgba(30, 41, 59, 0.8)'}`,
+                gap: `${design.columnGap || 36}px`,
+              }}
               className={`grid grid-cols-1 md:grid-cols-2 ${
                 layout === 'three_column' ? 'lg:grid-cols-3' : 'lg:grid-cols-12'
-              } gap-10 pb-12`}
+              } pb-12`}
             >
-              {/* Brand Column */}
+              {/* Brand & Desktop WhatsApp Left Column */}
               <div
                 data-gsap="stagger-item"
-                className={layout === 'three_column' ? '' : 'lg:col-span-4 space-y-4'}
+                className={layout === 'three_column' ? 'space-y-4' : 'lg:col-span-4 space-y-4'}
               >
                 <Link to="/" className="inline-flex items-center gap-2.5 group">
                   {footerLogo ? (
                     <img
                       src={resolveMediaUrl(footerLogo)}
                       alt={companyName}
-                      className="h-9 w-auto object-contain"
+                      style={{ height: `${logoHeight}px`, width: 'auto' }}
+                      className="object-contain bg-white/95 px-2.5 py-1.5 rounded-xl shadow-sm"
                     />
                   ) : (
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent text-white flex items-center justify-center shadow-md shadow-primary/25 group-hover:scale-105 transition-transform">
-                      <GraduationCap className="w-6 h-6" />
+                    <div className="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center shadow-md shadow-primary/30 group-hover:scale-105 transition-transform">
+                      <Code2 className="w-5 h-5" />
                     </div>
                   )}
-                  <span
-                    style={{ color: design.headingColor || '#FFFFFF' }}
-                    className="font-heading font-extrabold text-xl tracking-tight"
-                  >
-                    {companyName}
-                  </span>
+                  {(!footerLogo || showCompanyNameNextToLogo) && (
+                    <span
+                      style={{ color: design.headingColor || '#FFFFFF' }}
+                      className="font-heading font-extrabold text-xl tracking-tight"
+                    >
+                      {companyName}
+                    </span>
+                  )}
                 </Link>
 
-                <p className="text-sm leading-relaxed mt-3 text-slate-400">{companyDesc}</p>
+                <p className="text-sm leading-relaxed text-slate-400">{companyDesc}</p>
 
                 {/* Social Icons */}
-                <div className="flex flex-wrap items-center gap-2.5 pt-2">
-                  {social.youtube?.enabled !== false &&
-                    (social.youtube?.url || settings?.socialLinks?.youtube) && (
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  {[
+                    ['youtube', Youtube, settings?.socialLinks?.youtube],
+                    ['linkedin', Linkedin, settings?.socialLinks?.linkedin],
+                    ['instagram', Instagram, settings?.socialLinks?.instagram],
+                    ['x', Twitter, settings?.socialLinks?.twitter],
+                    ['facebook', Facebook, ''],
+                  ].map(([key, Icon, fallbackUrl]) => {
+                    const cfg = social[key];
+                    const active = key === 'facebook' ? Boolean(cfg?.enabled) : cfg?.enabled !== false;
+                    const targetUrl = cfg?.url || fallbackUrl;
+                    if (!active || !targetUrl) return null;
+                    return (
                       <a
-                        href={social.youtube?.url || settings.socialLinks.youtube}
+                        key={key}
+                        href={targetUrl}
                         target="_blank"
                         rel="noreferrer"
-                        aria-label="YouTube"
-                        className="w-9 h-9 rounded-xl bg-white/5 border border-white/10 hover:border-primary hover:bg-primary text-slate-300 hover:text-white hover:-translate-y-0.5 flex items-center justify-center transition-all"
+                        aria-label={key}
+                        style={{ width: `${socialBtnSize}px`, height: `${socialBtnSize}px` }}
+                        className="rounded-xl bg-white/5 border border-white/10 hover:border-primary hover:bg-primary text-slate-300 hover:text-white hover:-translate-y-0.5 flex items-center justify-center transition-all"
                       >
-                        <Youtube className="w-4 h-4" />
+                        <Icon className="w-4 h-4" />
                       </a>
-                    )}
-                  {social.linkedin?.enabled !== false &&
-                    (social.linkedin?.url || settings?.socialLinks?.linkedin) && (
-                      <a
-                        href={social.linkedin?.url || settings.socialLinks.linkedin}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label="LinkedIn"
-                        className="w-9 h-9 rounded-xl bg-white/5 border border-white/10 hover:border-primary hover:bg-primary text-slate-300 hover:text-white hover:-translate-y-0.5 flex items-center justify-center transition-all"
-                      >
-                        <Linkedin className="w-4 h-4" />
-                      </a>
-                    )}
-                  {social.instagram?.enabled !== false &&
-                    (social.instagram?.url || settings?.socialLinks?.instagram) && (
-                      <a
-                        href={social.instagram?.url || settings.socialLinks.instagram}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label="Instagram"
-                        className="w-9 h-9 rounded-xl bg-white/5 border border-white/10 hover:border-primary hover:bg-primary text-slate-300 hover:text-white hover:-translate-y-0.5 flex items-center justify-center transition-all"
-                      >
-                        <Instagram className="w-4 h-4" />
-                      </a>
-                    )}
-                  {social.x?.enabled !== false &&
-                    (social.x?.url || settings?.socialLinks?.twitter) && (
-                      <a
-                        href={social.x?.url || settings.socialLinks.twitter}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label="X"
-                        className="w-9 h-9 rounded-xl bg-white/5 border border-white/10 hover:border-primary hover:bg-primary text-slate-300 hover:text-white hover:-translate-y-0.5 flex items-center justify-center transition-all"
-                      >
-                        <Twitter className="w-4 h-4" />
-                      </a>
-                    )}
-                  {social.facebook?.enabled && social.facebook?.url && (
-                    <a
-                      href={social.facebook.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label="Facebook"
-                      className="w-9 h-9 rounded-xl bg-white/5 border border-white/10 hover:border-primary hover:bg-primary text-slate-300 hover:text-white hover:-translate-y-0.5 flex items-center justify-center transition-all"
-                    >
-                      <Facebook className="w-4 h-4" />
-                    </a>
-                  )}
+                    );
+                  })}
                   {whatsappChatUrl && (
                     <a
                       href={whatsappChatUrl}
                       target="_blank"
                       rel="noreferrer"
                       aria-label="WhatsApp"
-                      className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 hover:bg-emerald-500 text-emerald-400 hover:text-white hover:-translate-y-0.5 flex items-center justify-center transition-all"
+                      style={{ width: `${socialBtnSize}px`, height: `${socialBtnSize}px` }}
+                      className="rounded-xl bg-emerald-500/15 border border-emerald-500/30 hover:bg-emerald-500 text-emerald-400 hover:text-white hover:-translate-y-0.5 flex items-center justify-center transition-all md:hidden"
                     >
                       <MessageCircle className="w-4 h-4" />
                     </a>
                   )}
                 </div>
+
+                {/* Desktop Footer-Left Premium WhatsApp Quick-Connect Card */}
+                {showWhatsappCard && whatsappChatUrl && (
+                  <a
+                    href={whatsappChatUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hidden md:flex items-center justify-between gap-3.5 mt-3 p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-emerald-500/10 to-teal-500/10 border border-emerald-500/30 hover:border-emerald-400/70 hover:from-emerald-500/22 hover:to-teal-500/18 transition-all duration-300 group shadow-[0_10px_28px_-10px_rgba(16,185,129,0.35)]"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="relative w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-500/30 group-hover:scale-105 transition-transform">
+                        <MessageCircle className="w-5 h-5 fill-white/20" />
+                        <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-80" />
+                          <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-400 border-2 border-[#111827]" />
+                        </span>
+                      </div>
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400 block">
+                          Online • Instant Support
+                        </span>
+                        <span className="text-sm font-extrabold text-white block truncate">
+                          Chat on WhatsApp
+                        </span>
+                        <span className="text-xs text-slate-300/90 block truncate">
+                          {whatsappNumber}
+                        </span>
+                      </div>
+                    </div>
+                    <span className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 group-hover:bg-emerald-500 group-hover:text-white flex items-center justify-center shrink-0 transition-all">
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                    </span>
+                  </a>
+                )}
               </div>
 
               {/* Dynamic Columns */}
@@ -340,14 +359,14 @@ export default function Footer() {
                     </h4>
 
                     {col.columnType === 'popular_courses' ? (
-                      <ul className="space-y-2.5 text-sm">
+                      <ul className="space-y-2.5">
                         {popularCourses.length > 0 ? (
                           popularCourses.map((c) => (
                             <li key={c._id}>
                               <Link
                                 to={`/course/${c.slug}`}
-                                style={{ color: design.linkColor || '#94A3B8' }}
-                                className="inline-flex items-center gap-1.5 hover:text-white hover:translate-x-1 transition-all duration-200 line-clamp-1"
+                                style={{ color: design.linkColor || '#CBD5E1' }}
+                                className="inline-flex items-center gap-1.5 hover:!text-[var(--footer-link-hover)] hover:translate-x-1 transition-all duration-200 line-clamp-1"
                               >
                                 <span>{c.title}</span>
                               </Link>
@@ -357,7 +376,7 @@ export default function Footer() {
                           <li>
                             <Link
                               to="/courses"
-                              className="hover:text-white hover:translate-x-1 inline-block transition-all"
+                              className="hover:!text-[var(--footer-link-hover)] hover:translate-x-1 inline-block transition-all"
                             >
                               All Industry Courses
                             </Link>
@@ -365,13 +384,13 @@ export default function Footer() {
                         )}
                       </ul>
                     ) : col.columnType === 'contact' ? (
-                      <div className="space-y-3 text-sm">
+                      <div className="space-y-3">
                         <div className="flex items-start gap-2.5">
-                          <MapPin className="w-4 h-4 text-accent shrink-0 mt-1" />
+                          <MapPin className="w-4 h-4 text-primary shrink-0 mt-1" />
                           <span>{officeAddress}</span>
                         </div>
                         <div className="flex items-center gap-2.5">
-                          <Phone className="w-4 h-4 text-accent shrink-0" />
+                          <Phone className="w-4 h-4 text-primary shrink-0" />
                           <a href={`tel:${contactPhone}`} className="hover:text-white transition-colors">
                             {contactPhone}
                           </a>
@@ -390,46 +409,64 @@ export default function Footer() {
                           </div>
                         )}
                         <div className="flex items-center gap-2.5">
-                          <Mail className="w-4 h-4 text-accent shrink-0" />
+                          <Mail className="w-4 h-4 text-primary shrink-0" />
                           <a
                             href={`mailto:${contactEmail}`}
-                            className="hover:text-white transition-colors"
+                            className="hover:text-white transition-colors break-all"
                           >
                             {contactEmail}
                           </a>
                         </div>
                         {businessHours && (
                           <div className="flex items-center gap-2.5 text-xs opacity-80">
-                            <Clock className="w-4 h-4 text-accent shrink-0" />
+                            <Clock className="w-4 h-4 text-primary shrink-0" />
                             <span>{businessHours}</span>
                           </div>
                         )}
-                        <div className="pt-1.5">
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs text-emerald-400 font-medium">
-                            <ShieldCheck className="w-4 h-4" /> Secure Razorpay Verified
-                          </span>
-                        </div>
+                        {showTrustBadge && (
+                          <div className="pt-1.5">
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs text-emerald-400 font-medium">
+                              <ShieldCheck className="w-4 h-4" /> {trustBadgeText}
+                            </span>
+                          </div>
+                        )}
                       </div>
                     ) : (
-                      <ul className="space-y-2.5 text-sm">
+                      <ul className="space-y-2.5">
                         {(col.links || [])
                           .filter((l) => l.enabled !== false)
-                          .map((lnk, lIdx) => (
-                            <li key={lnk.id || lIdx}>
-                              <Link
-                                to={lnk.url || '/'}
-                                style={{ color: design.linkColor || '#94A3B8' }}
-                                className="inline-flex items-center gap-1 hover:text-white hover:translate-x-1 transition-all duration-200"
-                              >
-                                <span>{lnk.label}</span>
-                              </Link>
-                            </li>
-                          ))}
-                        {idx === 1 && (
+                          .map((lnk, lIdx) => {
+                            const isExternal = lnk.url?.startsWith('http');
+                            return (
+                              <li key={lnk.id || lIdx}>
+                                {isExternal ? (
+                                  <a
+                                    href={lnk.url}
+                                    target={lnk.openInNewTab ? '_blank' : undefined}
+                                    rel="noreferrer"
+                                    style={{ color: design.linkColor || '#CBD5E1' }}
+                                    className="inline-flex items-center gap-1 hover:!text-[var(--footer-link-hover)] hover:translate-x-1 transition-all duration-200"
+                                  >
+                                    <span>{lnk.label}</span>
+                                  </a>
+                                ) : (
+                                  <Link
+                                    to={lnk.url || '/'}
+                                    target={lnk.openInNewTab ? '_blank' : undefined}
+                                    style={{ color: design.linkColor || '#CBD5E1' }}
+                                    className="inline-flex items-center gap-1 hover:!text-[var(--footer-link-hover)] hover:translate-x-1 transition-all duration-200"
+                                  >
+                                    <span>{lnk.label}</span>
+                                  </Link>
+                                )}
+                              </li>
+                            );
+                          })}
+                        {showAdminPortalLink && idx === 1 && (
                           <li>
                             <a
                               href={adminPortalUrl}
-                              className="inline-flex items-center gap-1 text-slate-400 hover:text-accent hover:translate-x-1 transition-all duration-200"
+                              className="inline-flex items-center gap-1 text-slate-400 hover:text-primary hover:translate-x-1 transition-all duration-200"
                             >
                               <span>Admin Control Center</span>
                               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -449,10 +486,15 @@ export default function Footer() {
             <p>
               © {copy.copyrightYear || new Date().getFullYear()} {companyName}.{' '}
               {copy.copyrightText || 'All rights reserved.'}
+              {copy.poweredByText ? ` • ${copy.poweredByText}` : ''}
             </p>
             <div className="flex flex-wrap items-center gap-5">
               {bottomLinks.map((bl, i) => (
-                <Link key={i} to={bl.url || '/'} className="hover:text-slate-200 transition-colors">
+                <Link
+                  key={i}
+                  to={bl.url || '/'}
+                  className="hover:!text-[var(--footer-link-hover)] transition-colors"
+                >
                   {bl.label}
                 </Link>
               ))}
@@ -461,18 +503,39 @@ export default function Footer() {
         </div>
       </footer>
 
-      {/* Floating WhatsApp Quick-Chat Button */}
-      {whatsappChatUrl && (
-        <a
-          href={whatsappChatUrl}
-          target="_blank"
-          rel="noreferrer"
-          title={`Chat on WhatsApp (${whatsappNumber})`}
-          className="fixed bottom-5 left-5 z-40 group inline-flex items-center gap-2 px-4 py-3 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-[0_12px_28px_-6px_rgba(16,185,129,0.55)] hover:-translate-y-0.5 hover:scale-105 transition-all duration-300"
-        >
-          <MessageCircle className="w-5 h-5 fill-white/20 group-hover:rotate-6 transition-transform" />
-          <span className="hidden sm:inline">Chat on WhatsApp</span>
-        </a>
+      {/* Phone / Mobile Sticky Bottom WhatsApp Quick-Chat Bar (Hidden on Desktop) */}
+      {showMobileWhatsappBar && whatsappChatUrl && (
+        <div className="fixed bottom-3 inset-x-3 z-40 md:hidden">
+          <a
+            href={whatsappChatUrl}
+            target="_blank"
+            rel="noreferrer"
+            title={`Chat on WhatsApp (${whatsappNumber})`}
+            className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-gradient-to-r from-[#065F46] via-emerald-600 to-teal-600 text-white shadow-[0_14px_32px_-6px_rgba(16,185,129,0.65)] border border-emerald-300/30 active:scale-[0.99] transition-transform"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="relative w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center shrink-0">
+                <MessageCircle className="w-5 h-5 fill-white/25" />
+                <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-200 opacity-85" />
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-300" />
+                </span>
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-extrabold text-white leading-tight truncate">
+                  Chat on WhatsApp
+                </p>
+                <p className="text-[11px] text-emerald-100 truncate">
+                  Instant Course & Admission Help
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white text-emerald-700 text-xs font-extrabold shrink-0 shadow-sm">
+              <span>Chat Now</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+          </a>
+        </div>
       )}
     </>
   );

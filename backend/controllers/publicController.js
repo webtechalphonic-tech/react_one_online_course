@@ -15,6 +15,7 @@ const Course = require('../models/Course');
 const {
   ensureHeaderDoc,
   ensureFooterDoc,
+  ensureMarqueeDoc,
   ensureThemeDoc,
   ensureTypographyDoc,
 } = require('./adminAppearanceController');
@@ -35,15 +36,17 @@ exports.getPublicSettings = asyncHandler(async (_req, res) => {
 exports.getPublicCmsConfig = asyncHandler(async (req, res) => {
   const isPreviewDraft = req.query.preview === 'draft';
 
-  const [settingsDoc, headerDoc, footerDoc, themeDoc, typoDoc, seoDoc, menus] = await Promise.all([
-    WebsiteSettings.findOne().lean(),
-    ensureHeaderDoc(),
-    ensureFooterDoc(),
-    ensureThemeDoc(),
-    ensureTypographyDoc(),
-    SEOSettings.findOne().lean(),
-    Menu.find({ isActive: true }).lean(),
-  ]);
+  const [settingsDoc, headerDoc, footerDoc, marqueeDoc, themeDoc, typoDoc, seoDoc, menus] =
+    await Promise.all([
+      WebsiteSettings.findOne().lean(),
+      ensureHeaderDoc(),
+      ensureFooterDoc(),
+      ensureMarqueeDoc(),
+      ensureThemeDoc(),
+      ensureTypographyDoc(),
+      SEOSettings.findOne().lean(),
+      Menu.find({ isActive: true }).lean(),
+    ]);
 
   const settings = settingsDoc || {};
   if (settings.integrations) {
@@ -57,6 +60,7 @@ exports.getPublicCmsConfig = asyncHandler(async (req, res) => {
     settings,
     header: isPreviewDraft ? headerDoc.draft : headerDoc.published,
     footer: isPreviewDraft ? footerDoc.draft : footerDoc.published,
+    marquee: isPreviewDraft ? marqueeDoc.draft : marqueeDoc.published,
     theme: isPreviewDraft ? themeDoc.draft : themeDoc.published,
     typography: isPreviewDraft ? typoDoc.draft : typoDoc.published,
     customFonts: typoDoc.customFonts || [],

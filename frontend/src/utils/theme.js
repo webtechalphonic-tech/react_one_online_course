@@ -20,21 +20,46 @@ export function hexToRgbChannels(hex, fallback = '99 54 199') {
   return fallback;
 }
 
+/**
+ * Returns true when a HEX color has dark perceptual luminance (< 0.42).
+ */
+export function isHexDark(hex) {
+  if (!hex || typeof hex !== 'string') return false;
+  const cleaned = hex.replace('#', '').trim();
+  let r;
+  let g;
+  let b;
+  if (cleaned.length === 3) {
+    r = parseInt(cleaned[0] + cleaned[0], 16);
+    g = parseInt(cleaned[1] + cleaned[1], 16);
+    b = parseInt(cleaned[2] + cleaned[2], 16);
+  } else if (cleaned.length === 6) {
+    r = parseInt(cleaned.slice(0, 2), 16);
+    g = parseInt(cleaned.slice(2, 4), 16);
+    b = parseInt(cleaned.slice(4, 6), 16);
+  } else {
+    return false;
+  }
+  if ([r, g, b].some(Number.isNaN)) return false;
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance < 0.42;
+}
+
 export const DEFAULT_THEME = {
   mode: 'light',
-  primaryColor: '#6336C7',
-  secondaryColor: '#302C83',
-  accentColor: '#8B5CF6',
-  headingColor: '#101828',
-  bodyTextColor: '#344054',
-  linkColor: '#6336C7',
-  buttonColor: '#6336C7',
-  buttonHoverColor: '#4E28A3',
-  backgroundColor: '#F7F8FC',
+  primaryColor: '#E05A2B',
+  secondaryColor: '#C2410C',
+  accentColor: '#F97316',
+  headingColor: '#111827',
+  bodyTextColor: '#334155',
+  linkColor: '#E05A2B',
+  buttonColor: '#E05A2B',
+  buttonHoverColor: '#C2410C',
+  backgroundColor: '#F8FAFC',
   cardBackground: '#FFFFFF',
   borderColor: '#E2E8F0',
   headerBackground: '#FFFFFF',
-  footerBackground: '#101828',
+  footerBackground: '#111827',
   headingFontFamily: 'Poppins',
   bodyFontFamily: 'Poppins',
   headingFontWeight: '700',
@@ -42,28 +67,91 @@ export const DEFAULT_THEME = {
   baseFontSize: '16px',
   headingScale: 1,
   buttonStyle: 'rounded',
-  borderRadius: '18px',
-  containerWidth: '1280px',
+  borderRadius: '20px',
+  containerWidth: '1400px',
 };
+
+export function isThemeDark(themeInput = {}) {
+  return themeInput?.mode === 'dark' || isHexDark(themeInput?.backgroundColor);
+}
 
 export function applyThemeToDocument(themeInput = {}, typographyInput = null, customFonts = []) {
   const theme = { ...DEFAULT_THEME, ...themeInput };
   const root = document.documentElement;
+  const darkActive = isThemeDark(theme);
+
+  root.classList.toggle('theme-dark', darkActive);
+  root.setAttribute('data-theme', darkActive ? 'dark' : 'light');
+  root.style.colorScheme = darkActive ? 'dark' : 'light';
+
+  // Auto-heal contrast tokens if dark background was selected without light text tokens (or vice versa)
+  const effectiveBg = darkActive
+    ? isHexDark(theme.backgroundColor)
+      ? theme.backgroundColor
+      : '#0B1120'
+    : !isHexDark(theme.backgroundColor)
+    ? theme.backgroundColor
+    : '#F8FAFC';
+
+  const effectiveCardBg = darkActive
+    ? isHexDark(theme.cardBackground)
+      ? theme.cardBackground
+      : '#111827'
+    : !isHexDark(theme.cardBackground)
+    ? theme.cardBackground
+    : '#FFFFFF';
+
+  const effectiveHeading = darkActive
+    ? isHexDark(theme.headingColor)
+      ? '#F8FAFC'
+      : theme.headingColor || '#F8FAFC'
+    : !isHexDark(theme.headingColor)
+    ? '#0F172A'
+    : theme.headingColor || '#0F172A';
+
+  const effectiveBodyText = darkActive
+    ? isHexDark(theme.bodyTextColor)
+      ? '#CBD5E1'
+      : theme.bodyTextColor || '#CBD5E1'
+    : !isHexDark(theme.bodyTextColor)
+    ? '#334155'
+    : theme.bodyTextColor || '#334155';
+
+  const effectiveBorder = darkActive
+    ? isHexDark(theme.borderColor)
+      ? theme.borderColor
+      : '#1E293B'
+    : !isHexDark(theme.borderColor)
+    ? theme.borderColor
+    : '#E2E8F0';
+
+  const effectiveHeaderBg = darkActive
+    ? isHexDark(theme.headerBackground)
+      ? theme.headerBackground
+      : '#0F172A'
+    : !isHexDark(theme.headerBackground)
+    ? theme.headerBackground
+    : '#FFFFFF';
 
   root.style.setProperty('--color-primary', theme.primaryColor);
-  root.style.setProperty('--color-primary-rgb', hexToRgbChannels(theme.primaryColor, '99 54 199'));
+  root.style.setProperty('--color-primary-rgb', hexToRgbChannels(theme.primaryColor, '224 90 43'));
 
   root.style.setProperty('--color-secondary', theme.secondaryColor);
-  root.style.setProperty('--color-secondary-rgb', hexToRgbChannels(theme.secondaryColor, '48 44 131'));
+  root.style.setProperty(
+    '--color-secondary-rgb',
+    hexToRgbChannels(theme.secondaryColor, '194 65 12')
+  );
 
   root.style.setProperty('--color-accent', theme.accentColor);
-  root.style.setProperty('--color-accent-rgb', hexToRgbChannels(theme.accentColor, '139 92 246'));
+  root.style.setProperty('--color-accent-rgb', hexToRgbChannels(theme.accentColor, '249 115 22'));
 
-  root.style.setProperty('--color-bg-light', theme.backgroundColor || '#F7F8FC');
-  root.style.setProperty('--color-card-bg', theme.cardBackground || '#FFFFFF');
-  root.style.setProperty('--color-heading', theme.headingColor || '#101828');
-  root.style.setProperty('--color-body-text', theme.bodyTextColor || '#344054');
-  root.style.setProperty('--color-border', theme.borderColor || '#E2E8F0');
+  root.style.setProperty('--color-bg-light', effectiveBg);
+  root.style.setProperty('--color-card-bg', effectiveCardBg);
+  root.style.setProperty('--color-section-alt', darkActive ? '#0E1629' : '#FFFFFF');
+  root.style.setProperty('--color-header-bg', effectiveHeaderBg);
+  root.style.setProperty('--color-heading', effectiveHeading);
+  root.style.setProperty('--color-body-text', effectiveBodyText);
+  root.style.setProperty('--color-border', effectiveBorder);
   root.style.setProperty('--color-btn-bg', theme.buttonColor || theme.primaryColor);
   root.style.setProperty('--color-btn-hover', theme.buttonHoverColor || theme.secondaryColor);
 
@@ -77,14 +165,18 @@ export function applyThemeToDocument(themeInput = {}, typographyInput = null, cu
 
   const baseSize =
     typographyInput?.baseFontSize ||
-    (typeof theme.baseFontSize === 'number' ? `${theme.baseFontSize}px` : theme.baseFontSize || '16px');
+    (typeof theme.baseFontSize === 'number'
+      ? `${theme.baseFontSize}px`
+      : theme.baseFontSize || '16px');
   root.style.setProperty('--font-size-base', baseSize);
 
   const cardRadius =
-    typeof theme.borderRadius === 'number' ? `${theme.borderRadius}px` : theme.borderRadius || '18px';
+    typeof theme.borderRadius === 'number'
+      ? `${theme.borderRadius}px`
+      : theme.borderRadius || '20px';
   root.style.setProperty('--radius-card', cardRadius);
 
-  let btnRadius = '12px';
+  let btnRadius = '14px';
   if (theme.buttonStyle === 'pill') btnRadius = '9999px';
   else if (theme.buttonStyle === 'sharp') btnRadius = '6px';
   root.style.setProperty('--radius-btn', btnRadius);
@@ -92,10 +184,9 @@ export function applyThemeToDocument(themeInput = {}, typographyInput = null, cu
   const containerW =
     typeof theme.containerWidth === 'number'
       ? `${theme.containerWidth}px`
-      : theme.containerWidth || '1280px';
+      : theme.containerWidth || '1400px';
   root.style.setProperty('--container-max-width', containerW);
 
-  // Inject custom uploaded @font-face + responsive element typography overrides
   let styleTag = document.getElementById('edupro-dynamic-typography');
   if (!styleTag) {
     styleTag = document.createElement('style');
@@ -107,7 +198,9 @@ export function applyThemeToDocument(themeInput = {}, typographyInput = null, cu
   if (Array.isArray(customFonts)) {
     customFonts.forEach((cf) => {
       if (cf.name && cf.url) {
-        css += `@font-face { font-family: '${cf.name}'; src: url('${resolveMediaUrl(cf.url)}') format('${cf.format || 'woff2'}'); font-display: swap; }\n`;
+        css += `@font-face { font-family: '${cf.name}'; src: url('${resolveMediaUrl(
+          cf.url
+        )}') format('${cf.format || 'woff2'}'); font-display: swap; }\n`;
       }
     });
   }
@@ -122,9 +215,9 @@ export function applyThemeToDocument(themeInput = {}, typographyInput = null, cu
     Object.entries(selectorMap).forEach(([key, sel]) => {
       const rule = els[key];
       if (rule?.fontFamily) {
-        css += `${sel} { font-family: '${rule.fontFamily}', 'Poppins', sans-serif; ${
-          rule.color ? `color: ${rule.color};` : ''
-        } }\n`;
+        const safeRuleColor =
+          rule.color && !(darkActive && isHexDark(rule.color)) ? `color: ${rule.color};` : '';
+        css += `${sel} { font-family: '${rule.fontFamily}', 'Poppins', sans-serif; ${safeRuleColor} }\n`;
       }
     });
   }

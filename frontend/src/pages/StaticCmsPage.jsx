@@ -6,6 +6,7 @@ import EnquiryForm from '../components/EnquiryForm';
 import { PageHero, SpotlightCard } from '../components/ui/AnimatedPrimitives';
 import { useGsapReveal } from '../utils/gsapAnimations';
 import { resolveMediaUrl } from '../utils/formatters';
+import { useTheme } from '../context/ThemeContext';
 import api from '../services/api';
 
 const DEFAULT_PAGES = {
@@ -111,6 +112,7 @@ const DEFAULT_PAGES = {
 
 export default function StaticCmsPage({ pageSlug }) {
   const params = useParams();
+  const { isDarkTheme } = useTheme();
   const pageRef = useRef(null);
   const effectiveSlug = pageSlug || params.slug || 'about';
   const fallback = DEFAULT_PAGES[effectiveSlug] || {
@@ -179,7 +181,12 @@ export default function StaticCmsPage({ pageSlug }) {
                 key={sec._id || idx}
                 data-gsap="fade-up"
                 style={{
-                  backgroundColor: sec.backgroundColor || '#FFFFFF',
+                  backgroundColor:
+                    !isDarkTheme &&
+                    sec.backgroundColor &&
+                    sec.backgroundColor.toUpperCase() !== '#FFFFFF'
+                      ? sec.backgroundColor
+                      : undefined,
                 }}
                 className="p-7 sm:p-11"
               >

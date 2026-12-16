@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import api from '../services/api';
-import { applyThemeToDocument, DEFAULT_THEME } from '../utils/theme';
+import { applyThemeToDocument, DEFAULT_THEME, isThemeDark } from '../utils/theme';
 import { resolveMediaUrl } from '../utils/formatters';
 
 const ThemeContext = createContext(null);
@@ -57,6 +57,7 @@ export function ThemeProvider({ children }) {
   const [settings, setSettings] = useState(FALLBACK_SETTINGS);
   const [headerConfig, setHeaderConfig] = useState(null);
   const [footerConfig, setFooterConfig] = useState(null);
+  const [marqueeConfig, setMarqueeConfig] = useState(null);
   const [seoConfig, setSeoConfig] = useState(null);
   const [menus, setMenus] = useState([]);
   const [loadingSettings, setLoadingSettings] = useState(true);
@@ -113,6 +114,7 @@ export function ThemeProvider({ children }) {
       setSettings(mergedSettings);
       setHeaderConfig(bundle.header || null);
       setFooterConfig(bundle.footer || null);
+      setMarqueeConfig(bundle.marquee || null);
       setSeoConfig(bundle.seo || null);
       setMenus(bundle.menus || []);
 
@@ -140,12 +142,16 @@ export function ThemeProvider({ children }) {
     fetchCmsBundle();
   }, [fetchCmsBundle]);
 
+  const isDarkTheme = isThemeDark(settings?.theme);
+
   return (
     <ThemeContext.Provider
       value={{
         settings,
+        isDarkTheme,
         headerConfig,
         footerConfig,
+        marqueeConfig,
         seoConfig,
         menus,
         loadingSettings,

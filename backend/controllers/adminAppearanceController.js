@@ -1,6 +1,7 @@
 const slugify = require('slugify');
 const HeaderSettings = require('../models/HeaderSettings');
 const FooterSettings = require('../models/FooterSettings');
+const MarqueeSettings = require('../models/MarqueeSettings');
 const Menu = require('../models/Menu');
 const ThemeSettings = require('../models/ThemeSettings');
 const TypographySettings = require('../models/TypographySettings');
@@ -70,6 +71,108 @@ const DEFAULT_COPYRIGHT_LINKS = [
   { label: 'Terms & Conditions', url: '/terms-and-conditions' },
   { label: 'Refund Policy', url: '/refund-policy' },
 ];
+
+const DEFAULT_MARQUEE_ITEMS = [
+  {
+    id: 'mq-1',
+    label: '100% Practical Industry Projects',
+    badge: 'LIVE LABS',
+    icon: 'Code2',
+    accentHex: '#E05A2B',
+    url: '/courses',
+    enabled: true,
+  },
+  {
+    id: 'mq-2',
+    label: 'Instant Unique Course Access Code',
+    badge: 'INSTANT',
+    icon: 'KeyRound',
+    accentHex: '#10B981',
+    url: '/dashboard/redeem-code',
+    enabled: true,
+  },
+  {
+    id: 'mq-3',
+    label: 'ISO & Industry-Verified Certificates',
+    badge: 'VERIFIED',
+    icon: 'Award',
+    accentHex: '#F59E0B',
+    url: '/courses',
+    enabled: true,
+  },
+  {
+    id: 'mq-4',
+    label: '1-on-1 Senior Engineer Doubt Mentorship',
+    badge: 'MENTORSHIP',
+    icon: 'Headphones',
+    accentHex: '#0EA5E9',
+    url: '/enquiry',
+    enabled: true,
+  },
+  {
+    id: 'mq-5',
+    label: 'Downloadable Source Code, Notes & PDFs',
+    badge: 'RESOURCES',
+    icon: 'FolderDown',
+    accentHex: '#F97316',
+    url: '/shop',
+    enabled: true,
+  },
+  {
+    id: 'mq-6',
+    label: 'Dedicated Placement & Mock Interviews',
+    badge: 'CAREER',
+    icon: 'Briefcase',
+    accentHex: '#8B5CF6',
+    url: '/about',
+    enabled: true,
+  },
+  {
+    id: 'mq-7',
+    label: 'Lifetime & Flexible Course Access',
+    badge: 'FLEXIBLE',
+    icon: 'Clock',
+    accentHex: '#EC4899',
+    url: '/courses',
+    enabled: true,
+  },
+  {
+    id: 'mq-8',
+    label: '256-Bit Encrypted Razorpay Checkout',
+    badge: 'SECURE',
+    icon: 'ShieldCheck',
+    accentHex: '#14B8A6',
+    url: '/shop',
+    enabled: true,
+  },
+  {
+    id: 'mq-9',
+    label: 'Special Course-Wise Scholarship Coupons',
+    badge: 'SAVE UP TO 40%',
+    icon: 'Sparkles',
+    accentHex: '#E05A2B',
+    url: '/offers',
+    enabled: true,
+  },
+];
+
+async function ensureMarqueeDoc() {
+  let doc = await MarqueeSettings.findOne();
+  if (!doc) {
+    doc = await MarqueeSettings.create({
+      published: { items: DEFAULT_MARQUEE_ITEMS },
+      draft: { items: DEFAULT_MARQUEE_ITEMS },
+      hasUnpublishedChanges: false,
+    });
+  } else if (!doc.published?.items?.length && !doc.draft?.items?.length) {
+    doc.published.items = DEFAULT_MARQUEE_ITEMS;
+    doc.draft.items = DEFAULT_MARQUEE_ITEMS;
+    doc.markModified('published');
+    doc.markModified('draft');
+    await doc.save();
+  }
+  return doc;
+}
 
 async function ensureHeaderDoc() {
   let doc = await HeaderSettings.findOne();
@@ -236,28 +339,57 @@ exports.getFooterSettings = asyncHandler(async (_req, res) => {
 
 exports.saveFooterDraft = asyncHandler(async (req, res) => {
   const doc = await ensureFooterDoc();
-  doc.draft = { ...(doc.draft?.toObject?.() || {}), ...req.body };
+  const baseDraft = JSON.parse(JSON.stringify(doc.draft?.toObject?.() || doc.draft || {}));
+  const incoming = JSON.parse(JSON.stringify(req.body || {}));
+  doc.draft = {
+    ...baseDraft,
+    ...incoming,
+    content: { ...(baseDraft.content || {}), ...(incoming.content || {}) },
+    socialMedia: { ...(baseDraft.socialMedia || {}), ...(incoming.socialMedia || {}) },
+    newsletter: { ...(baseDraft.newsletter || {}), ...(incoming.newsletter || {}) },
+    copyright: { ...(baseDraft.copyright || {}), ...(incoming.copyright || {}) },
+    design: { ...(baseDraft.design || {}), ...(incoming.design || {}) },
+    columns: Array.isArray(incoming.columns) ? incoming.columns : baseDraft.columns || [],
+  };
   doc.hasUnpublishedChanges = true;
+  doc.markModified('draft');
   await doc.save();
   return sendSuccess(res, doc, 'Footer draft saved');
 });
 
 exports.publishFooterSettings = asyncHandler(async (req, res) => {
   const doc = await ensureFooterDoc();
+  const baseDraft = JSON.parse(JSON.stringify(doc.draft?.toObject?.() || doc.draft || {}));
   if (req.body && Object.keys(req.body).length > 0) {
-    doc.draft = { ...(doc.draft?.toObject?.() || {}), ...req.body };
+    const incoming = JSON.parse(JSON.stringify(req.body));
+    doc.draft = {
+      ...baseDraft,
+      ...incoming,
+      content: { ...(baseDraft.content || {}), ...(incoming.content || {}) },
+      socialMedia: { ...(baseDraft.socialMedia || {}), ...(incoming.socialMedia || {}) },
+      newsletter: { ...(baseDraft.newsletter || {}), ...(incoming.newsletter || {}) },
+      copyright: { ...(baseDraft.copyright || {}), ...(incoming.copyright || {}) },
+      design: { ...(baseDraft.design || {}), ...(incoming.design || {}) },
+      columns: Array.isArray(incoming.columns) ? incoming.columns : baseDraft.columns || [],
+    };
   }
-  doc.published = doc.draft;
+  const clonedPublished = JSON.parse(JSON.stringify(doc.draft?.toObject?.() || doc.draft || {}));
+  doc.published = clonedPublished;
   doc.hasUnpublishedChanges = false;
   doc.lastPublishedAt = new Date();
+  doc.markModified('draft');
+  doc.markModified('published');
   await doc.save();
 
-  if (doc.published?.content?.companyDescription) {
-    await WebsiteSettings.findOneAndUpdate(
-      {},
-      { $set: { footerDescription: doc.published.content.companyDescription } },
-      { upsert: true }
-    );
+  const c = doc.published?.content || {};
+  const sitePatch = {};
+  if (c.companyDescription) sitePatch.footerDescription = c.companyDescription;
+  if (c.contactPhone) sitePatch.contactPhone = c.contactPhone;
+  if (c.whatsappNumber) sitePatch.whatsappNumber = c.whatsappNumber;
+  if (c.contactEmail) sitePatch.contactEmail = c.contactEmail;
+  if (c.officeAddress) sitePatch.address = c.officeAddress;
+  if (Object.keys(sitePatch).length > 0) {
+    await WebsiteSettings.findOneAndUpdate({}, { $set: sitePatch }, { upsert: true });
   }
 
   await recordAuditLog(req, {
@@ -522,7 +654,69 @@ exports.uploadCustomFont = asyncHandler(async (req, res) => {
   return sendSuccess(res, doc, `Custom font "${fontName}" uploaded`, 201);
 });
 
+// ================= MARQUEE BUILDER =================
+exports.getMarqueeSettings = asyncHandler(async (_req, res) => {
+  const doc = await ensureMarqueeDoc();
+  return sendSuccess(res, doc);
+});
+
+exports.saveMarqueeDraft = asyncHandler(async (req, res) => {
+  const doc = await ensureMarqueeDoc();
+  const baseDraft = JSON.parse(JSON.stringify(doc.draft?.toObject?.() || doc.draft || {}));
+  doc.draft = {
+    ...baseDraft,
+    ...(req.body || {}),
+    customColors: {
+      ...(baseDraft.customColors || {}),
+      ...(req.body?.customColors || {}),
+    },
+    ...(Array.isArray(req.body?.items) ? { items: req.body.items } : {}),
+  };
+  doc.markModified('draft');
+  doc.hasUnpublishedChanges = true;
+  await doc.save();
+  return sendSuccess(res, doc, 'Marquee draft saved');
+});
+
+exports.publishMarqueeSettings = asyncHandler(async (req, res) => {
+  const doc = await ensureMarqueeDoc();
+  const baseDraft = JSON.parse(JSON.stringify(doc.draft?.toObject?.() || doc.draft || {}));
+  if (req.body && Object.keys(req.body).length > 0) {
+    doc.draft = {
+      ...baseDraft,
+      ...req.body,
+      customColors: {
+        ...(baseDraft.customColors || {}),
+        ...(req.body.customColors || {}),
+      },
+      ...(Array.isArray(req.body.items) ? { items: req.body.items } : {}),
+    };
+  }
+  doc.published = JSON.parse(JSON.stringify(doc.draft?.toObject?.() || doc.draft));
+  doc.markModified('draft');
+  doc.markModified('published');
+  doc.hasUnpublishedChanges = false;
+  doc.lastPublishedAt = new Date();
+  await doc.save();
+
+  await recordAuditLog(req, {
+    action: 'PUBLISH_MARQUEE',
+    entityType: 'MarqueeSettings',
+    entityId: doc._id,
+    details: `Published live marquee (${doc.published?.items?.length || 0} items, preset: ${doc.published?.stylePreset})`,
+  });
+
+  return sendSuccess(res, doc, 'Marquee published live to website!');
+});
+
+exports.resetMarqueeSettings = asyncHandler(async (_req, res) => {
+  await MarqueeSettings.deleteMany({});
+  const fresh = await ensureMarqueeDoc();
+  return sendSuccess(res, fresh, 'Marquee reset to default showcase items');
+});
+
 module.exports.ensureHeaderDoc = ensureHeaderDoc;
 module.exports.ensureFooterDoc = ensureFooterDoc;
+module.exports.ensureMarqueeDoc = ensureMarqueeDoc;
 module.exports.ensureThemeDoc = ensureThemeDoc;
 module.exports.ensureTypographyDoc = ensureTypographyDoc;
